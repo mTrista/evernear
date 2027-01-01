@@ -1,0 +1,44 @@
+---
+import { SCALE_META, type ProblemFrontmatter } from "../lib/schema";
+import { kinds, statuses, scalesOf } from "../lib/site";
+interface Props {
+  p: ProblemFrontmatter;
+}
+const { p } = Astro.props;
+---
+
+<a
+  href={"/problems/" + p.slug + "/"}
+  class="panel flex flex-col gap-4"
+  data-card
+  data-kind={p.kind}
+  data-scale={scalesOf(p).join(" ")}
+  data-status={p.status}
+  data-tags={JSON.stringify(p.tags)}
+>
+  <div class="row label">
+    #{p.id}　/　
+    {scalesOf(p)
+      .map((s) => SCALE_META[s].label)
+      .join(" · ")}
+    <span class="ml-auto">{kinds[p.kind]}</span>
+  </div>
+  <h3 class="text-ink text-[1.37rem]">{p.title}</h3>
+  <p class="text-muted line-clamp-3">{p.tension}</p>
+  <div class="text-sm mt-auto">{p.tags.map((t) => "#" + t).join("　")}</div>
+  <div class="flex justify-between border-t border-black/10 pt-4 text-sm">
+    <span>●　{statuses[p.status]}</span>
+    <span>
+      {p.perspectives.length} 个视角　{p.contributions.length} 件实践　↗
+    </span>
+  </div>
+</a>
+<style>
+  a:hover {
+    border-color: var(--color-forest);
+    text-decoration: none;
+  }
+  a:hover h3 {
+    color: var(--color-forest);
+  }
+</style>

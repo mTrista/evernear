@@ -1,0 +1,86 @@
+---
+import "../styles/global.css";
+import { SITE, getWeKnoraWidgetUrl } from "../lib/site";
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = SITE.description } = Astro.props;
+const name = [title, "无穷附近 · Evernear"].filter(Boolean).join(" — ");
+const widget = getWeKnoraWidgetUrl(import.meta.env.PUBLIC_WEKNORA_WIDGET_URL);
+const nav = [
+  ["/", "问题库"],
+  ["/atlas/", "尺度星图"],
+  ["/contribute/", "参与共创"],
+  ["/about/", "关于"],
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:url"
+      content={new URL(Astro.url.pathname, Astro.site).href}
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content={new URL("/cover.png", Astro.site).href}
+    />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" />
+  </head>
+  <body>
+    <header data-pagefind-ignore>
+      <div class="wrap flex flex-wrap items-center justify-between gap-3 py-5">
+        <a href="/" class="brand">
+          <svg viewBox="0 0 46 34" width="42" aria-hidden="true">
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              transform="rotate(-24 23 17)"
+            >
+              <ellipse cx="23" cy="17" rx="22" ry="10" />
+              <circle cx="23" cy="17" r="12" />
+            </g>
+            <circle cx="23" cy="17" r="4" fill="#B45A3C" />
+          </svg>
+          无穷附近 <span>Evernear</span>
+        </a>
+        <nav class="flex gap-5">
+          {nav.map(([url, label]) => (
+            <a
+              href={url}
+              aria-current={Astro.url.pathname === url ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer data-pagefind-ignore>
+      <div class="wrap flex flex-wrap justify-between gap-4 py-7">
+        <span>
+          Evernear Commons　·　<a href={SITE.repoUrl}>GitHub</a>　/　
+          <a href="/rss.xml">RSS</a>　/　<a href="/api/problems.json">JSON</a>
+        </span>
+        <span>
+          代码 MIT　·　内容 CC BY-SA 4.0　·　
+          <a href="/about/#withdraw">联系撤稿</a>
+        </span>
+      </div>
+    </footer>
+    {widget && <script is:inline defer src={widget}></script>}
+  </body>
+</html>

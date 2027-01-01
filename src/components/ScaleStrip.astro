@@ -1,0 +1,27 @@
+---
+import { SCALES, SCALE_META } from "../lib/schema";
+---
+
+<div class="grid grid-cols-5 my-7" aria-label="按尺度筛选">
+  {SCALES.map((s, i) => (
+    <button type="button" data-level={s} aria-pressed="false">
+      <span>L{i + 1}　◎</span>
+      {SCALE_META[s].label}
+    </button>
+  ))}
+</div>
+<style>
+  button {
+    border-radius: 0;
+    padding: 0.8rem 0;
+    font-size: clamp(0.8rem, 2.8vw, 1.05rem);
+  }
+  button + button {
+    border-left: 0;
+  }
+  span {
+    display: block;
+    font: 0.75rem monospace;
+    margin-bottom: 0.45rem;
+  }
+</style>

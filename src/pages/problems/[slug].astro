@@ -1,0 +1,121 @@
+---
+import { render } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+import Base from "../../layouts/BaseLayout.astro";
+import Ages from "../../components/AgeLayersTabs.astro";
+import Portals from "../../components/Portals.astro";
+import { problems } from "../../lib/problems";
+import { SCALE_META } from "../../lib/schema";
+import {
+  getGithubEditUrl,
+  getSubmitFormUrl,
+  kinds,
+  statuses,
+  scalesOf,
+} from "../../lib/site";
+export async function getStaticPaths() {
+  return (await problems()).map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry } = Astro.props;
+const p = entry.data;
+const { Content } = await render(entry);
+const submit = (type: "perspective" | "artifact") =>
+  getSubmitFormUrl(import.meta.env.PUBLIC_SUBMIT_FORM_URL, {
+    type,
+    problemId: p.id,
+  });
+---
+
+<Base title={p.title} description={p.subtitle}>
+  <article data-pagefind-body class="max-w-3xl mx-auto">
+    <div class="label">
+      #{p.id}　/　{kinds[p.kind]}　/　
+      {scalesOf(p)
+        .map((s) => SCALE_META[s].label)
+        .join(" · ")}
+      　/　{statuses[p.status]}
+    </div>
+    <h1>{p.title}</h1>
+    <p class="text-lg">{p.subtitle}</p>
+    <p class="text-sm text-muted">
+      {p.tags.map((t) => "#" + t).join("　")}
+      <br />
+      {p.proposer} 发起　·　{p.updated_at} 更新　
+      <a href={getGithubEditUrl(entry.filePath!)}>在 GitHub 改进本页 ↗</a>
+    </p>
+    <section>
+      <h2>为什么值得问</h2>
+      <p class="border-l-2 border-clay pl-5 text-lg">{p.tension}</p>
+      <div class="copy">
+        <Content />
+      </div>
+    </section>
+    <section>
+      <h2>多维思辨角与一手信源</h2>
+      {p.perspectives.map((v, i) => (
+        <div class="panel mb-4">
+          <h3>
+            <span class="label">0{i + 1}　</span>
+            {v.stance}
+          </h3>
+          <p>{v.summary}</p>
+          {v.sources.map((s) => (
+            <p class="text-sm">
+              {s.kind}　<a href={s.url}>{s.title} ↗</a>
+            </p>
+          ))}
+        </div>
+      ))}
+    </section>
+    <section>
+      <h2>分龄转译与行动阶梯</h2>
+      <Ages p={p} />
+    </section>
+    <section>
+      <h2>公开探索传送门</h2>
+      {p.external_explorers.length ? (
+        <Portals links={p.external_explorers} />
+      ) : (
+        <a href="/atlas/">浏览尺度星图中的资源</a>
+      )}
+    </section>
+    <section>
+      <h2>社区实践与费曼回流</h2>
+      {p.contributions.length ? (
+        p.contributions.map((c) => (
+          <div class="panel">
+            <h3>
+              {c.author} · {c.role}
+            </h3>
+            {c.project} / {c.type} / {c.date}
+            <p>{c.summary}</p>
+            <a href={c.link}>阅读作品 ↗</a>
+          </div>
+        ))
+      ) : (
+        <p>还没有实践记录。你试过哪一步？留下观察，也可以写下没做成的原因。</p>
+      )}
+    </section>
+    <section data-pagefind-ignore>
+      <h2>参与共创</h2>
+      <p>
+        请先阅读<a href="/contribute/">投稿与隐私须知</a>。
+        {submit("artifact").isFallbackGithub
+          ? "免登录表单尚未开放，以下入口均前往 GitHub Issue。"
+          : "也可通过 GitHub PR 补充本页。"}
+      </p>
+      <div class="row mt-4">
+        <a class="btn primary" href={submit("perspective").url}>
+          补充视角
+        </a>
+        <a class="btn" href={submit("artifact").url}>
+          提交你的实践作品
+        </a>
+      </div>
+    </section>
+  </article>
+</Base>

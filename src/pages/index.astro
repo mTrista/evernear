@@ -1,0 +1,156 @@
+---
+import Base from "../layouts/BaseLayout.astro";
+import ScaleStrip from "../components/ScaleStrip.astro";
+import Card from "../components/ProblemCard.astro";
+import { SITE, kinds, statuses } from "../lib/site";
+import { problems } from "../lib/problems";
+const entries = await problems();
+const tags = new Set(entries.flatMap((e) => e.data.tags));
+---
+
+<Base>
+  <section class="grid md:grid-cols-[1.2fr_1fr] items-center gap-4 pt-9 md:pt-12">
+    <div>
+      <div class="label">EVERNEAR COMMONS　/　开放问题档案</div>
+      <h1 class="text-forest text-[clamp(2.9rem,6vw,5rem)] tracking-wider">
+        无穷附近
+        <span class="text-[.41em] font-normal tracking-normal">
+          {" "}
+          · Evernear
+        </span>
+      </h1>
+      <p class="max-w-lg text-muted md:text-lg">{SITE.description}</p>
+      <div class="row mt-6">
+        <a class="btn primary" href="/atlas/">
+          进入尺度星图 ↗
+        </a>
+        <a class="btn" href="/contribute/">
+          提交一个真实问题
+        </a>
+      </div>
+    </div>
+    <img
+      src="/sky.svg"
+      alt=""
+      class="w-full max-h-44 md:max-h-80"
+      width="520"
+      height="330"
+    />
+  </section>
+  <form id="filters" data-pagefind-ignore>
+    <ScaleStrip />
+    <div class="row mb-5">
+      <input
+        class="grow basis-56"
+        type="search"
+        aria-label="搜索全文"
+        placeholder="搜索问题、信源或行动…"
+      />
+      <select aria-label="类型" name="kind">
+        <option value="">全部类型</option>
+        {Object.entries(kinds).map(([k, v]) => (
+          <option value={k}>{v}</option>
+        ))}
+      </select>
+      <select aria-label="领域" name="tags">
+        <option value="">全部领域</option>
+        {Array.from(tags, (t) => (
+          <option>{t}</option>
+        ))}
+      </select>
+      <select aria-label="状态" name="status">
+        <option value="">全部状态</option>
+        {Object.entries(statuses).map(([k, v]) => (
+          <option value={k}>{v}</option>
+        ))}
+      </select>
+      <button type="reset">重置</button>
+    </div>
+  </form>
+  <div class="row justify-between mb-3">
+    <h2 class="mb-0">问题与畅想</h2>
+    <output aria-live="polite" class="text-muted text-sm">
+      {entries.length} 条档案
+    </output>
+  </div>
+  <div class="cards">
+    {entries.map((e) => (
+      <Card p={e.data} />
+    ))}
+  </div>
+</Base>
+<script>
+  const form = document.querySelector("form")!;
+  const output = document.querySelector("output")!;
+  const cards = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>("[data-card]"),
+  );
+  const levels = form.querySelectorAll<HTMLButtonElement>("[data-level]");
+  let level = "",
+    version = 0;
+  async function filter() {
+    const current = ++version;
+    const query = form.querySelector("input")!.value.trim();
+    let paths: Set<string> | undefined;
+    let fallback = false;
+    if (query) {
+      output.textContent = "检索中…";
+      try {
+        const path = "/pagefind/pagefind.js";
+        const engine = await import(/* @vite-ignore */ path);
+        const { results } = await engine.search(query);
+        const hits = await Promise.all(
+          results.map((r: { data: () => Promise<{ url: string }> }) =>
+            r.data(),
+          ),
+        );
+        paths = new Set(
+          hits.map((hit: { url: string }) =>
+            new URL(hit.url, location.href).pathname.replace(/\/$/, ""),
+          ),
+        );
+      } catch {
+        fallback = true;
+      }
+    }
+    if (current !== version) return;
+    let count = 0;
+    for (const card of cards) {
+      const data = card.dataset;
+      const match = Array.from(form.querySelectorAll("select")).every(
+        (s) =>
+          !s.value ||
+          (s.name === "tags"
+            ? JSON.parse(data.tags!).includes(s.value)
+            : data[s.name] === s.value),
+      );
+      card.hidden = !(
+        match &&
+        (!level || data.scale!.split(" ").includes(level)) &&
+        (!query ||
+          (paths
+            ? paths.has(card.pathname.replace(/\/$/, ""))
+            : card.textContent!.toLowerCase().includes(query.toLowerCase())))
+      );
+      if (!card.hidden) count++;
+    }
+    output.textContent =
+      (fallback ? "索引不可用，仅搜索卡片 · " : "") +
+      (count ? count + " 条档案" : "暂无匹配，试试重置筛选");
+  }
+  function selectLevel(value: string) {
+    level = value;
+    levels.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.level === level)),
+    );
+    filter();
+  }
+  levels.forEach(
+    (b) =>
+      (b.onclick = () =>
+        selectLevel(level === b.dataset.level ? "" : b.dataset.level!)),
+  );
+  form.oninput = filter;
+  form.onsubmit = (e) => e.preventDefault();
+  form.onreset = () => queueMicrotask(() => selectLevel(""));
+</script>

@@ -1,0 +1,60 @@
+---
+import type { ProblemFrontmatter } from "../lib/schema";
+import { SITE } from "../lib/site";
+interface Props {
+  p: ProblemFrontmatter;
+}
+const { p } = Astro.props;
+const layers = p.age_layers;
+const labels = ["3–6 岁 · 餐桌提问", "7–12 岁 · 小实验", "成人 · 协作任务"];
+const states = { open: "待认领", in_progress: "进行中", done: "已完成" };
+---
+
+<div class="row mb-4" id="ages" hidden>
+  {labels.map((label, i) => (
+    <button aria-controls={"layer" + i}>{label}</button>
+  ))}
+</div>
+{[layers.kids_3_6, layers.kids_7_12].map((layer, i) => (
+  <div id={"layer" + i} class="panel">
+    <h3>{labels[i]}</h3>
+    <p>{layer.prompt}</p>
+    <p>{layer.activity}</p>
+  </div>
+))}
+<div class="panel" id="layer2">
+  <h3>{labels[2]}</h3>
+  {layers.adult_tasks.map((t) => (
+    <p>
+      {t.title}
+      <br />
+      <small>
+        {t.skills.join(" / ")} · {states[t.status]}　
+        {t.status === "open" && (
+          <a
+            href={
+              SITE.repoUrl +
+              "/issues/new?title=" +
+              encodeURIComponent("认领 #" + p.id + " " + t.title)
+            }
+          >
+            在 GitHub 认领 ↗
+          </a>
+        )}
+      </small>
+    </p>
+  ))}
+</div>
+<script>
+  const ages = document.getElementById("ages")!;
+  ages.hidden = false;
+  const tabs = ages.querySelectorAll("button");
+  function show(index: number) {
+    tabs.forEach((b, i) => {
+      b.setAttribute("aria-pressed", String(index === i));
+      document.getElementById("layer" + i)!.hidden = i !== index;
+    });
+  }
+  tabs.forEach((b, i) => (b.onclick = () => show(i)));
+  show(0);
+</script>
