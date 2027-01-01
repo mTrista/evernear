@@ -63,7 +63,12 @@ const portals = {
   </svg>
   <div class="grid gap-2">
     {SCALES.map((s, i) => (
-      <a class="btn" data-step={s} href={"#" + s}>
+      <a
+        class="btn"
+        data-step={s}
+        data-name={SCALE_META[s].label}
+        href={"#" + s}
+      >
         L{i + 1}　{SCALE_META[s].label}　<small>{SCALE_META[s].range}</small>
         <span class="block text-sm">{SCALE_META[s].description}</span>
       </a>
@@ -141,7 +146,7 @@ const portals = {
     });
     document.getElementById("empty")!.hidden = !!count;
     document.getElementById("selection")!.textContent =
-      chosen.firstChild!.textContent + " · " + count + " 条档案";
+      chosen.dataset.name + " · " + count + " 条档案";
     document
       .querySelectorAll<HTMLElement>("[data-resources]")
       .forEach((el) => (el.hidden = el.id !== scale));
