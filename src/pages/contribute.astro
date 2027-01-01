@@ -1,0 +1,64 @@
+---
+import Base from "../layouts/BaseLayout.astro";
+import { SITE, getSubmitFormUrl } from "../lib/site";
+import sample from "../content/problems/zh/001-ai-and-planet.md?raw";
+const submit = getSubmitFormUrl(import.meta.env.PUBLIC_SUBMIT_FORM_URL);
+---
+
+<Base title="参与共创">
+  <article class="max-w-3xl mx-auto copy">
+    <div class="label">CONTRIBUTE　/　投稿指南</div>
+    <h1>参与共创</h1>
+    <p>
+      写下你遇到的难题，补充一个不同的视角与原始信源，或分享一次家庭实践、费曼讲解。即使还没有答案，也可以交代你看到了什么、哪里还拿不准。
+    </p>
+    <section class="panel">
+      <h2>投稿前先保护孩子</h2>
+      <p>
+        涉及未成年人必须取得监护人同意并脱敏。只用昵称，去掉真实姓名、正脸、学校、住址和定位。家庭作品仅收文字摘要与脱敏外链，链接内容也要逐一检查。严禁上传儿童照片或视频。
+      </p>
+      <p>
+        Issue 发布即公开。公开 Git 历史、分叉和副本可能永久保留。请确认有权按 CC
+        BY-SA 4.0 授权，并勾选授权及适用的监护人同意声明。
+      </p>
+    </section>
+    <section>
+      <h2>01　家长、老师与孩子</h2>
+      <p>
+        孩子请和监护人一起投稿。选择投稿类型，注明相关问题编号、希望展示的昵称与项目名。编辑会核对信源、授权与隐私，再将通过审核的内容按昵称署名刊出。
+      </p>
+      {submit.isFallbackGithub && (
+        <p>免登录表单尚未开放，目前需用 GitHub 账号选择模板提交。</p>
+      )}
+      <p>
+        <a class="btn primary" href={submit.url}>
+          {submit.isFallbackGithub
+            ? "选择 GitHub Issue 模板"
+            : "打开免登录投稿表单"}{" "}
+          ↗
+        </a>
+      </p>
+    </section>
+    <section>
+      <h2>02　开发者与研究者</h2>
+      <p>
+        先在 <a href={SITE.repoUrl + "/issues/new/choose"}>Issue 模板</a>
+        确认编号与方向。Fork 仓库，从 main 建分支，在{" "}
+        <code>src/content/problems/zh/</code> 新建 <code>编号-slug.md</code>
+        。修改下方模板的编号、短名与内容，在第二条分隔线后用 Markdown 展开背景。
+      </p>
+      <details class="my-5">
+        <summary class="cursor-pointer text-forest">
+          查看完整 Frontmatter 模板
+        </summary>
+        <pre class="panel whitespace-pre-wrap text-sm">{sample.split('\n---')[0]+'\n---'}</pre>
+      </details>
+      <p>
+        思辨中至少提供一个视角，招募共创和已有实践至少三个，每个都要有可查信源。执行{" "}
+        <code>npm ci</code>、<code>npm run build</code> 和 <code>npm test</code>{" "}
+        后向 main 提交 PR，说明修改依据与隐私检查结果。网站功能改进也可直接提
+        PR。
+      </p>
+    </section>
+  </article>
+</Base>
