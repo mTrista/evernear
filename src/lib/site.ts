@@ -53,3 +53,14 @@ export function escapeXml(input: string) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
 }
+
+export function withBase(path: string) {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
+  const local = "/" + path.replace(/^\/+/, "");
+  if (local === base) return base + "/";
+  return local.startsWith(base + "/") ? local : base + local;
+}
+
+export function absoluteUrl(path: string) {
+  return new URL(import.meta.env.SITE!).origin + withBase(path);
+}

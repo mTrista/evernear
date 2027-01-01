@@ -1,5 +1,5 @@
 import type { ProblemFrontmatter } from "./schema";
-import { SITE, escapeXml as xml, kinds } from "./site";
+import { SITE, absoluteUrl, escapeXml as xml, kinds } from "./site";
 export type ProblemRecord = ProblemFrontmatter & { body?: string };
 const brand = SITE.brandZh + " · " + SITE.brandEn;
 const base = (url: string) => url.replace(/\/$/, "");
@@ -7,7 +7,7 @@ const link = (p: ProblemRecord, site: string) =>
   base(site) + "/problems/" + p.slug + "/";
 export function serializeProblemsJson(
   entries: ProblemRecord[],
-  siteUrl: string,
+  siteUrl = absoluteUrl("/"),
 ) {
   return JSON.stringify(
     {
@@ -21,7 +21,7 @@ export function serializeProblemsJson(
     2,
   );
 }
-export function renderRssXml(entries: ProblemRecord[], siteUrl: string) {
+export function renderRssXml(entries: ProblemRecord[], siteUrl = absoluteUrl("/")) {
   const items = entries.map((p) => {
     const url = xml(link(p, siteUrl));
     const description = [p.subtitle, p.tension, p.body]
@@ -38,7 +38,7 @@ export function renderRssXml(entries: ProblemRecord[], siteUrl: string) {
 ${items.join("\n")}
 </channel></rss>`;
 }
-export function renderLlmsTxt(entries: ProblemRecord[], siteUrl: string) {
+export function renderLlmsTxt(entries: ProblemRecord[], siteUrl = absoluteUrl("/")) {
   return [
     "# " + brand,
     "",

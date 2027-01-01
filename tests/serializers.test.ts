@@ -1,4 +1,5 @@
-import { test, expect } from "vitest";
+import { absoluteUrl, withBase } from "../src/lib/site";
+import { afterEach, vi, test, expect } from "vitest";
 import matter from "gray-matter";
 import { problemFrontmatterSchema } from "../src/lib/schema";
 import {
@@ -45,4 +46,30 @@ test("agent index includes each item and feed", () => {
   ])
     expect(content).toContain(site + path);
   expect(content).toContain("无穷附近");
+});
+
+
+afterEach(() => vi.unstubAllEnvs());
+test.each([
+  ["/", "https://evernear.pages.dev"],
+  ["/evernear", "https://mtrista.github.io/evernear"],
+  ["/evernear/", "https://mtrista.github.io/evernear"],
+])("builds links for %s at %s", (base, siteUrl) => {
+  vi.stubEnv("BASE_URL", base);
+  vi.stubEnv("SITE", siteUrl);
+  const prefix = new URL(siteUrl).pathname.replace(/\/$/, "");
+  expect(withBase("/")).toBe(prefix + "/");
+  expect(withBase("atlas/")).toBe(prefix + "/atlas/");
+  expect(absoluteUrl(withBase("/atlas/"))).toBe(siteUrl + "/atlas/");
+  const json = serializeProblemsJson(entries);
+  const rss = renderRssXml(entries);
+  const index = renderLlmsTxt(entries);
+  for (const content of [json, rss, index]) {
+    for (const p of entries)
+      expect(content).toContain(siteUrl + "/problems/" + p.slug + "/");
+    expect(content).not.toMatch(/evernear\/evernear\/|(?<!:)\/\//);
+  }
+  expect(rss).toContain("<link>" + siteUrl + "/</link>");
+  expect(index).toContain(siteUrl + "/api/problems.json");
+  expect(index).toContain(siteUrl + "/rss.xml");
 });
