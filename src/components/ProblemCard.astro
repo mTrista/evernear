@@ -1,6 +1,6 @@
 ---
 import { SCALE_META, type ProblemFrontmatter } from "../lib/schema";
-import { kinds, statuses, scalesOf } from "../lib/site";
+import { withBase, kinds, statuses, scalesOf } from "../lib/site";
 interface Props {
   p: ProblemFrontmatter;
 }
@@ -8,7 +8,7 @@ const { p } = Astro.props;
 ---
 
 <a
-  href={"/problems/" + p.slug + "/"}
+  href={withBase("/problems/" + p.slug + "/")}
   class="panel flex flex-col gap-4"
   data-card
   data-kind={p.kind}

@@ -7,6 +7,7 @@ import Portals from "../../components/Portals.astro";
 import { problems } from "../../lib/problems";
 import { SCALE_META } from "../../lib/schema";
 import {
+  withBase,
   getGithubEditUrl,
   getSubmitFormUrl,
   kinds,
@@ -80,7 +81,7 @@ const submit = (type: "perspective" | "artifact") =>
       {p.external_explorers.length ? (
         <Portals links={p.external_explorers} />
       ) : (
-        <a href="/atlas/">浏览尺度星图中的资源</a>
+        <a href={withBase("/atlas/")}>浏览尺度星图中的资源</a>
       )}
     </section>
     <section>
@@ -103,7 +104,7 @@ const submit = (type: "perspective" | "artifact") =>
     <section data-pagefind-ignore>
       <h2>参与共创</h2>
       <p>
-        请先阅读<a href="/contribute/">投稿与隐私须知</a>。
+        请先阅读<a href={withBase("/contribute/")}>投稿与隐私须知</a>。
         {submit("artifact").isFallbackGithub
           ? "免登录表单尚未开放，以下入口均前往 GitHub Issue。"
           : "也可通过 GitHub PR 补充本页。"}

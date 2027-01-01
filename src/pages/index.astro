@@ -2,7 +2,7 @@
 import Base from "../layouts/BaseLayout.astro";
 import ScaleStrip from "../components/ScaleStrip.astro";
 import Card from "../components/ProblemCard.astro";
-import { SITE, kinds, statuses } from "../lib/site";
+import { withBase, SITE, kinds, statuses } from "../lib/site";
 import { problems } from "../lib/problems";
 const entries = await problems();
 const tags = new Set(entries.flatMap((e) => e.data.tags));
@@ -21,23 +21,23 @@ const tags = new Set(entries.flatMap((e) => e.data.tags));
       </h1>
       <p class="max-w-lg text-muted md:text-lg">{SITE.description}</p>
       <div class="row mt-6">
-        <a class="btn primary" href="/atlas/">
+        <a class="btn primary" href={withBase("/atlas/")}>
           进入尺度星图 ↗
         </a>
-        <a class="btn" href="/contribute/">
+        <a class="btn" href={withBase("/contribute/")}>
           提交一个真实问题
         </a>
       </div>
     </div>
     <img
-      src="/sky.svg"
+      src={withBase("/sky.svg")}
       alt=""
       class="w-full max-h-44 md:max-h-80"
       width="520"
       height="330"
     />
   </section>
-  <form id="filters" data-pagefind-ignore>
+  <form id="filters" data-base={withBase("/")} data-pagefind-ignore>
     <ScaleStrip />
     <div class="row mb-5">
       <input
@@ -96,8 +96,10 @@ const tags = new Set(entries.flatMap((e) => e.data.tags));
     if (query) {
       output.textContent = "检索中…";
       try {
-        const path = "/pagefind/pagefind.js";
+        const baseUrl = form.dataset.base!;
+        const path = baseUrl + "pagefind/pagefind.js";
         const engine = await import(/* @vite-ignore */ path);
+        await engine.options({ baseUrl });
         const { results } = await engine.search(query);
         const hits = await Promise.all(
           results.map((r: { data: () => Promise<{ url: string }> }) =>
