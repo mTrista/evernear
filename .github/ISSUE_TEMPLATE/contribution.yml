@@ -1,0 +1,20 @@
+name: 补充视角或实践作品
+description: 注明问题编号、昵称、贡献类型、文字摘要与公开外链
+body:
+  - type: markdown
+    attributes:
+      value: 这里立即公开。家庭作品仅收文字摘要与脱敏外链，禁止上传儿童照片、视频和附件。未成年人只用昵称，移除真实姓名、正脸、学校、住址和定位。
+  - type: textarea
+    attributes:
+      label: 补充视角或实践作品
+      description: 注明问题编号、昵称、贡献类型、文字摘要与公开外链
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: 公开授权与隐私
+      options:
+        - label: 我有权投稿并同意以 CC BY-SA 4.0 授权，理解公开 Git 历史可能永久保留。
+          required: true
+        - label: 不涉及未成年人，或已取得监护人同意并确认正文与外链均已脱敏。
+          required: true

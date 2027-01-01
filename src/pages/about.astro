@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/BaseLayout.astro";
+import { SITE } from "../lib/site";
+---
+
+<Base title="关于">
+  <article class="max-w-3xl mx-auto copy">
+    <div class="label">EVERNEAR COMMONS　/　关于我们</div>
+    <h1>无穷附近 · Evernear</h1>
+    <p>
+      孩子放学后能去哪儿玩？一块空地谁能用、谁在照看、谁来决定？顺着这些小事问下去，就会遇见街坊、规划师，也会发现城市里许多看不见的约定。
+    </p>
+    <p>
+      项飙说的“附近的消失”，提醒我们重新看见身边的人和他们具体的需要。“无穷”有两层愿望。一个个附近可以无穷地连接，通向遥远的未来。我们也盼着，人们能一起消除经济与精神上的贫穷。
+    </p>
+    <section>
+      <h2>开源宪章</h2>
+      <ol class="list-decimal pl-6 space-y-4">
+        <li>
+          提出好问题比背诵标准答案更重要。给不同判断留下位置，也写明各自的依据。
+        </li>
+        <li>
+          保存可核查的一手信源，用纯文本守住信息主权。
+          <a href={SITE.repoUrl + "/blob/main/LICENSE"}>代码采用 MIT</a>，
+          <a href={SITE.repoUrl + "/blob/main/CONTENT-LICENSE.md"}>
+            内容采用 CC BY-SA 4.0
+          </a>
+          ，允许署名、分享与同许可改编。
+        </li>
+        <li>
+          把成人的思辨带回儿童的日常。从餐桌上的一句话，到一次动手验证，再到可以接续的研究。
+        </li>
+        <li>
+          保持开放中立。晓葫芦是首个家庭实践项目。其他家庭、社区和跨专业小队也能认领问题，把观察与作品带回公共档案。
+        </li>
+      </ol>
+    </section>
+    <section id="withdraw">
+      <h2>更正与撤稿</h2>
+      <p>
+        请通过<a href={SITE.repoUrl + "/issues/new/choose"}>仓库 Issue</a>{" "}
+        联系维护者，标题注明“撤稿”或“更正”，只写页面链接与条目编号，切勿重复披露个人信息。核实后将更正、匿名化或移除页面内容。公开
+        Git 历史、第三方分叉和缓存中的副本可能长期保留，无法保证一并删除。
+      </p>
+    </section>
+  </article>
+</Base>

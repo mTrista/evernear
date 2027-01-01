@@ -1,0 +1,20 @@
+---
+import type { ProblemFrontmatter } from "../lib/schema";
+interface Props {
+  links: Pick<
+    ProblemFrontmatter["external_explorers"][number],
+    "title" | "url" | "note" | "cn_direct"
+  >[];
+}
+const { links } = Astro.props;
+---
+
+<div class="grid gap-3">
+  {links.map((l) => (
+    <a href={l.url} class="panel">
+      <span class="label block">{l.cn_direct ? "国内直连" : "需海外网络"}</span>
+      <strong>{l.title} ↗</strong>
+      <span class="text-muted block text-sm">{l.note}</span>
+    </a>
+  ))}
+</div>
